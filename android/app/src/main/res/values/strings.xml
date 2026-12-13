@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">SwiftDesk</string>
+    <string name="accessibility_service_desc">Allows remote clicks, swipes, and navigation gestures when you accept a SwiftDesk connection to this Android device.</string>
+</resources>

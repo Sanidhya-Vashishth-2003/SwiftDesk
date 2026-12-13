@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SwiftDesk — Free Ultra-Fast Remote Desktop</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563EB'/%3E%3Cpath d='M18 6L9 18h6l-1 8 9-12h-6z' fill='white'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="/static/css/styles.css?v=20261213e" />
+  <script src="/static/vendor/anime.min.js"></script>
+  <script src="/static/vendor/lucide.min.js"></script>
+  <script src="/static/vendor/qrcode.min.js"></script>
+</head>
+<body>
+  <!-- HOME VIEW -->
+  <div id="home-view" class="app-shell">
+    <header class="topbar anim-enter">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <i data-lucide="zap"></i>
+        </div>
+        <div>
+          <div class="brand-name">SwiftDesk</div>
+          <div class="brand-tag">Free · Encrypted · Hardware Accelerated</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div id="relay-pill" class="status-pill" role="status" aria-live="polite">
+          <span class="status-dot" id="relay-dot"></span>
+          <span id="relay-text">Ready · LAN &amp; Relay</span>
+        </div>
+
+        <button id="theme-toggle" class="icon-btn" type="button" title="Switch light or dark theme" aria-label="Toggle theme">
+          <i data-lucide="sun" id="theme-icon"></i>
+        </button>
+
+        <button id="open-settings-btn" class="btn btn-secondary" type="button">
+          <i data-lucide="sliders-horizontal"></i>
+          <span>Settings</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Active Incoming Host Session Banner (shown only when someone is connected to this PC) -->
+    <section id="active-host-banner" class="host-banner hidden" aria-live="polite">
+      <div class="host-banner-left">
+        <span class="pulse-ring"></span>
+        <div>
+          <strong id="host-banner-title">Remote session active</strong>
+          <div class="muted-small" id="host-banner-meta">E2EE Verified</div>
+        </div>
+      </div>
+      <div class="host-banner-actions">
+        <button id="host-chat-btn" class="btn btn-secondary btn-sm" type="button">
+          <i data-lucide="message-square"></i>
+          <span>Chat</span>
+        </button>
+        <button id="host-disconnect-btn" class="btn btn-danger btn-sm" type="button">
+          <i data-lucide="phone-off"></i>
+          <span>End Session</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Global Error Banner -->
+    <div id="home-error" class="alert-banner hidden" role="alert">
+      <div class="alert-content">
+        <i data-lucide="alert-circle"></i>
+        <span id="home-error-text"></span>
+      </div>
+      <button id="dismiss-error-btn" class="icon-btn" type="button" aria-label="Dismiss error">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+
+    <main class="main-content">
+      <!-- 2-CARD HERO -->
+      <section class="hero-grid" aria-label="Desk Identity and Remote Connect">
+        <!-- LEFT CARD: THIS DESK -->
+        <article class="card anim-enter">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="card-badge"><i data-lucide="monitor"></i> This Desk</span>
+              <h1 class="card-heading" id="this-device-name">My Computer</h1>
+            </div>
+            <button id="copy-id-btn" class="btn btn-secondary btn-sm" type="button">
+              <i data-lucide="copy" id="copy-icon"></i>
+              <span id="copy-label">Copy ID</span>
+            </button>
+          </div>
+
+          <div class="desk-id-box">
+            <span class="desk-id-label">Share this 9-digit Desk ID</span>
+            <div class="desk-id-value" id="my-desk-id">--- --- ---</div>
+            <div class="desk-ip-row">
+              <span class="chip"><i data-lucide="wifi"></i> LAN: <strong id="my-lan-ip">127.0.0.1</strong></span>
+              <span class="chip"><i data-lucide="shield-check"></i> AES-256 E2EE</span>
+            </div>
+          </div>
+
+          <div class="internet-wireless-box" id="internet-box">
+            <div class="internet-wireless-top">
+              <div>
+                <div class="row-title">Internet Wireless Link</div>
+                <div class="muted-small" id="internet-status-text">Enable to connect from anywhere (4G/5G/other Wi-Fi)</div>
+              </div>
+              <label class="switch-label">
+                <input type="checkbox" id="internet-wireless-toggle" checked />
+                <span class="switch-track"></span>
+              </label>
+            </div>
+            <div id="internet-share-row" class="internet-share-row hidden">
+              <div id="internet-qr" class="internet-qr" title="Scan from SwiftDesk Android App"></div>
+              <div class="internet-share-info">
+                <div class="muted-small">Scan QR on Android or paste invite link on another laptop:</div>
+                <div class="invite-actions">
+                  <button id="copy-invite-btn" class="btn btn-primary btn-sm" type="button">
+                    <i data-lucide="share-2"></i>
+                    <span id="copy-invite-label">Copy Internet Invite</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="desk-security-row">
+            <div>
+              <div class="row-title">Unattended Password</div>
+              <div class="muted-small" id="unattended-status-text">Prompt required for incoming requests</div>
+            </div>
+            <button id="quick-password-btn" class="btn btn-secondary btn-sm" type="button">
+              <i data-lucide="key-round"></i>
+              <span id="quick-password-label">Set Password</span>
+            </button>
+          </div>
+
+          <div class="perm-chips" aria-label="Incoming session default permissions">
+            <label class="perm-chip">
+              <input type="checkbox" id="perm-input" checked />
+              <i data-lucide="mouse-pointer-2"></i>
+              <span>Control</span>
+            </label>
+            <label class="perm-chip">
+              <input type="checkbox" id="perm-clipboard" checked />
+              <i data-lucide="clipboard"></i>
+              <span>Clipboard</span>
+            </label>
+            <label class="perm-chip">
+              <input type="checkbox" id="perm-audio" checked />
+              <i data-lucide="volume-2"></i>
+              <span>Audio</span>
+            </label>
+            <label class="perm-chip">
+              <input type="checkbox" id="perm-files" checked />
+              <i data-lucide="folder"></i>
+              <span>Files</span>
+            </label>
+          </div>
+        </article>
+
+        <!-- RIGHT CARD: CONNECT TO REMOTE DESK (PRIMARY FOCAL POINT) -->
+        <article class="card card-primary-focus anim-enter">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="card-badge card-badge-accent"><i data-lucide="rocket"></i> Remote Desk</span>
+              <h2 class="card-heading">Connect to a Computer</h2>
+            </div>
+          </div>
+
+          <form id="connect-form" class="connect-form" novalidate>
+            <label for="remote-target-input" class="input-label">Enter 9-digit Desk ID, LAN IP, or Internet Invite link</label>
+            <div class="connect-input-wrap">
+              <input
+                id="remote-target-input"
+                type="text"
+                class="desk-input"
+                placeholder="e.g. 925 760 785, 192.168.1.25, or swiftdesk://..."
+                autocomplete="off"
+                spellcheck="false"
+              />
+              <button id="connect-btn" class="btn btn-primary btn-lg" type="submit">
+                <i data-lucide="arrow-right-circle"></i>
+                <span>Connect</span>
+              </button>
+            </div>
+
+            <div class="connect-options">
+              <div class="preset-group" role="group" aria-label="Streaming speed mode">
+                <button type="button" class="preset-pill active" data-preset="ultra">
+                  <i data-lucide="zap"></i> Ultra Speed
+                </button>
+                <button type="button" class="preset-pill" data-preset="balanced">
+                  <i data-lucide="gauge"></i> Balanced
+                </button>
+                <button type="button" class="preset-pill" data-preset="crisp">
+                  <i data-lucide="sparkles"></i> Crisp Text
+                </button>
+              </div>
+
+              <label class="toggle-inline">
+                <input type="checkbox" id="view-only-toggle" />
+                <span>View only</span>
+              </label>
+            </div>
+          </form>
+
+          <div class="feature-strip">
+            <span><i data-lucide="cpu"></i> GPU H.264 &amp; DXGI</span>
+            <span><i data-lucide="arrow-left-right"></i> Auto P2P / LAN</span>
+            <span><i data-lucide="hard-drive-upload"></i> Instant File Drop</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- DIRECTORY: RECENT & NEARBY -->
+      <section class="directory-section anim-enter" aria-label="Saved and Nearby Desks">
+        <div class="directory-header">
+          <div class="segmented-tabs" role="tablist">
+            <button id="tab-saved" class="seg-tab active" type="button" role="tab" aria-selected="true">
+              <i data-lucide="clock"></i> Recent &amp; Favorites
+              <span class="tab-count" id="saved-count">0</span>
+            </button>
+            <button id="tab-nearby" class="seg-tab" type="button" role="tab" aria-selected="false">
+              <i data-lucide="radar"></i> Nearby on Wi-Fi / LAN
+              <span class="tab-count" id="nearby-count">0</span>
+            </button>
+          </div>
+          <div class="muted-small">Click any desk card to connect instantly</div>
+        </div>
+
+        <div id="saved-list" class="desk-grid"></div>
+        <div id="nearby-list" class="desk-grid hidden"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- CONNECTING OVERLAY -->
+  <div id="connecting-overlay" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="connecting-title">
+    <div class="modal-card modal-compact">
+      <div class="connect-spinner-ring" id="connecting-ring">
+        <i data-lucide="radio"></i>
+      </div>
+      <h3 id="connecting-title">Connecting to Remote Desk</h3>
+      <p class="muted-small" id="connecting-subtitle">Finding fastest route...</p>
+      <button id="cancel-connect-btn" class="btn btn-secondary" type="button">Cancel</button>
+    </div>
+  </div>
+
+  <!-- REMOTE SESSION VIEW -->
+  <div id="session-view" class="session-shell hidden">
+    <!-- Floating Auto-Hide Toolbar -->
+    <div id="session-toolbar" class="session-toolbar">
+      <div class="toolbar-group">
+        <span class="session-peer-badge">
+          <span class="status-dot dot-online"></span>
+          <span id="session-peer-name">Remote Desk</span>
+        </span>
+        <span class="telemetry-pill" id="telemetry-pill" title="Live performance">
+          <span id="stat-fps">0 FPS</span>
+          <span class="sep">·</span>
+          <span id="stat-rtt">-- ms</span>
+          <span class="sep">·</span>
+          <span id="stat-route">Direct</span>
+        </span>
+      </div>
+
+      <div class="toolbar-group">
+        <select id="monitor-select" class="toolbar-select" title="Switch remote monitor" aria-label="Monitor selector"></select>
+
+        <select id="session-quality-select" class="toolbar-select" title="Stream speed preset" aria-label="Quality preset">
+          <option value="ultra">Ultra Speed</option>
+          <option value="balanced">Balanced</option>
+          <option value="crisp">Crisp Text</option>
+          <option value="compat">Compat Live (Fast Image)</option>
+        </select>
+
+        <button id="btn-audio" class="tb-btn" type="button" title="Stream remote system audio">
+          <i data-lucide="volume-x" id="audio-icon"></i>
+          <span>Audio</span>
+        </button>
+
+        <button id="btn-files" class="tb-btn" type="button" title="File manager">
+          <i data-lucide="folder-open"></i>
+          <span>Files</span>
+        </button>
+
+        <button id="btn-chat" class="tb-btn" type="button" title="Session chat">
+          <i data-lucide="message-square"></i>
+          <span>Chat</span>
+          <span id="chat-badge" class="badge-dot hidden"></span>
+        </button>
+
+        <div class="dropdown-wrap">
+          <button id="btn-actions" class="tb-btn" type="button" title="System shortcuts &amp; tools">
+            <i data-lucide="command"></i>
+            <span>Actions</span>
+          </button>
+          <div id="actions-menu" class="dropdown-menu hidden">
+            <div id="win-actions-group">
+              <button type="button" class="menu-item" data-special="task_manager"><i data-lucide="activity"></i> Task Manager (Ctrl+Shift+Esc)</button>
+              <button type="button" class="menu-item" data-special="show_desktop"><i data-lucide="layout"></i> Show Desktop (Win+D)</button>
+              <button type="button" class="menu-item" data-special="alt_tab"><i data-lucide="layers"></i> Switch Window (Alt+Tab)</button>
+              <button type="button" class="menu-item" data-special="win_run"><i data-lucide="terminal"></i> Run Dialog (Win+R)</button>
+              <button type="button" class="menu-item" data-special="lock_screen"><i data-lucide="lock"></i> Lock Remote PC</button>
+            </div>
+            <div id="android-actions-group" class="hidden">
+              <button type="button" class="menu-item" data-special="android_back"><i data-lucide="arrow-left"></i> Android Back</button>
+              <button type="button" class="menu-item" data-special="android_home"><i data-lucide="home"></i> Android Home</button>
+              <button type="button" class="menu-item" data-special="android_recents"><i data-lucide="layout-grid"></i> Android Recents</button>
+              <button type="button" class="menu-item" data-special="lock_screen"><i data-lucide="lock"></i> Lock Phone</button>
+            </div>
+            <div class="menu-divider"></div>
+            <button type="button" class="menu-item" id="btn-screenshot"><i data-lucide="camera"></i> Save Screenshot</button>
+            <button type="button" class="menu-item" id="btn-fit-mode"><i data-lucide="maximize-2"></i> Toggle Fit / 1:1 Scale</button>
+            <button type="button" class="menu-item" id="btn-fullscreen"><i data-lucide="expand"></i> Fullscreen</button>
+          </div>
+        </div>
+
+        <button id="btn-pin-toolbar" class="tb-icon-btn active" type="button" title="Pin/unpin toolbar">
+          <i data-lucide="pin"></i>
+        </button>
+
+        <button id="btn-disconnect" class="btn btn-danger btn-sm" type="button">
+          <i data-lucide="phone-off"></i>
+          <span>Disconnect</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Canvas Viewport (Supports Drag-Drop Upload!) -->
+    <div id="canvas-stage" class="canvas-stage">
+      <canvas id="remote-canvas" tabindex="0" aria-label="Remote desktop screen"></canvas>
+      <div id="drop-zone-overlay" class="drop-zone hidden">
+        <i data-lucide="upload-cloud"></i>
+        <span>Drop files here to send to Remote PC</span>
+      </div>
+      <div id="reconnecting-banner" class="reconnecting-banner hidden" role="status" aria-live="polite">
+        <i data-lucide="refresh-cw" class="spin-icon"></i>
+        <span id="reconnecting-text">Connection interrupted — reconnecting...</span>
+      </div>
+      <div id="session-toast" class="session-toast hidden"></div>
+    </div>
+
+    <!-- FILE MANAGER DRAWER -->
+    <aside id="files-drawer" class="side-drawer hidden" aria-label="File Manager">
+      <div class="drawer-header">
+        <div>
+          <h3>File Transfer</h3>
+          <div class="muted-small">Send &amp; receive files instantly</div>
+        </div>
+        <button class="icon-btn close-drawer-btn" data-drawer="files-drawer" type="button" aria-label="Close file manager">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div class="files-panes">
+        <div class="file-pane">
+          <div class="pane-header">
+            <strong>This Computer</strong>
+            <div class="pane-nav">
+              <button id="local-up-btn" class="icon-btn-sm" type="button" title="Parent folder"><i data-lucide="arrow-up"></i></button>
+              <select id="local-quick-select" class="mini-select" aria-label="Local quick folders"></select>
+            </div>
+          </div>
+          <div class="path-bar" id="local-path-text">...</div>
+          <div class="file-list" id="local-file-list"></div>
+        </div>
+
+        <div class="file-pane">
+          <div class="pane-header">
+            <strong>Remote Computer</strong>
+            <div class="pane-nav">
+              <button id="remote-up-btn" class="icon-btn-sm" type="button" title="Parent folder"><i data-lucide="arrow-up"></i></button>
+              <select id="remote-quick-select" class="mini-select" aria-label="Remote quick folders"></select>
+            </div>
+          </div>
+          <div class="path-bar" id="remote-path-text">...</div>
+          <div class="file-list" id="remote-file-list"></div>
+        </div>
+      </div>
+
+      <div class="transfer-footer">
+        <div class="transfer-footer-top">
+          <span class="muted-small">Recent Transfers</span>
+          <label class="btn btn-secondary btn-sm file-pick-label">
+            <i data-lucide="upload"></i> Upload File
+            <input type="file" id="manual-file-input" multiple hidden />
+          </label>
+        </div>
+        <div id="transfer-progress-list" class="transfer-list"></div>
+      </div>
+    </aside>
+
+    <!-- CHAT DRAWER (removed from session-view and placed globally below) -->
+  </div>
+
+  <!-- CHAT DRAWER (shared between Viewer & Host!) -->
+  <aside id="chat-drawer" class="side-drawer side-drawer-narrow hidden" aria-label="Session Chat">
+    <div class="drawer-header">
+      <div>
+        <h3>Live Chat</h3>
+        <div class="muted-small" id="chat-peer-label">Encrypted message channel</div>
+      </div>
+      <button class="icon-btn close-drawer-btn" data-drawer="chat-drawer" type="button" aria-label="Close chat">
+        <i data-lucide="x"></i>
+      </button>
+    </div>
+    <div id="chat-messages" class="chat-messages">
+      <div class="empty-inline">Messages stay end-to-end encrypted inside this session.</div>
+    </div>
+    <form id="chat-form" class="chat-input-bar">
+      <input id="chat-input" type="text" placeholder="Type a message..." autocomplete="off" />
+      <button class="btn btn-primary btn-sm" type="submit" aria-label="Send message"><i data-lucide="send"></i></button>
+    </form>
+  </aside>
+
+  <!-- INCOMING CONNECTION APPROVAL MODAL -->
+  <div id="incoming-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="incoming-title">
+    <div class="modal-card">
+      <div class="incoming-header">
+        <div class="incoming-avatar"><i data-lucide="user-check"></i></div>
+        <div>
+          <span class="card-badge card-badge-accent">Incoming Request</span>
+          <h3 id="incoming-title">Someone wants to connect</h3>
+          <div class="muted-small" id="incoming-meta">ID · Route · Fingerprint</div>
+        </div>
+      </div>
+
+      <div class="incoming-perms">
+        <label class="perm-chip"><input type="checkbox" id="inc-perm-input" checked /><span>Mouse &amp; Keyboard</span></label>
+        <label class="perm-chip"><input type="checkbox" id="inc-perm-clipboard" checked /><span>Clipboard</span></label>
+        <label class="perm-chip"><input type="checkbox" id="inc-perm-audio" checked /><span>System Audio</span></label>
+        <label class="perm-chip"><input type="checkbox" id="inc-perm-files" checked /><span>File Transfer</span></label>
+      </div>
+
+      <div class="countdown-track"><div id="incoming-countdown-bar" class="countdown-fill"></div></div>
+
+      <div class="modal-actions">
+        <button id="incoming-decline-btn" class="btn btn-danger" type="button">
+          <i data-lucide="x-circle"></i> Decline
+        </button>
+        <button id="incoming-accept-btn" class="btn btn-success" type="button">
+          <i data-lucide="check-circle"></i> Accept Session
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PASSWORD PROMPT MODAL -->
+  <div id="password-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pwd-modal-title">
+    <div class="modal-card modal-compact">
+      <h3 id="pwd-modal-title">Unattended Access Password</h3>
+      <p class="muted-small" id="pwd-modal-subtitle">Enter the remote desk password to connect immediately.</p>
+      <form id="password-form" class="stack-form">
+        <input id="remote-pwd-input" type="password" class="desk-input" placeholder="Password" autocomplete="off" />
+        <div class="modal-actions">
+          <button id="pwd-skip-btn" class="btn btn-secondary hidden" type="button">Request Approval Instead</button>
+          <button id="pwd-cancel-btn" class="btn btn-secondary" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Unlock &amp; Connect</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- SETTINGS MODAL -->
+  <div id="settings-modal" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-card modal-wide">
+      <div class="drawer-header">
+        <div>
+          <h3 id="settings-title">SwiftDesk Settings</h3>
+          <div class="muted-small">Customize network, speed, and unattended security</div>
+        </div>
+        <button id="close-settings-btn" class="icon-btn" type="button" aria-label="Close settings">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <form id="settings-form" class="settings-grid">
+        <div class="field">
+          <label for="set-device-name">Computer Display Name</label>
+          <input id="set-device-name" type="text" class="desk-input" />
+        </div>
+
+        <div class="field">
+          <label for="set-default-preset">Default Speed Mode</label>
+          <select id="set-default-preset" class="desk-input">
+            <option value="ultra">Ultra Speed (60 FPS, Hardware Scaled)</option>
+            <option value="balanced">Balanced (60 FPS, 1080p)</option>
+            <option value="crisp">Crisp Text (Native Resolution)</option>
+          </select>
+        </div>
+
+        <div class="field field-span2">
+          <label for="set-relay-url">Relay Hub Server URL (for Internet ID connections)</label>
+          <input id="set-relay-url" type="text" class="desk-input" placeholder="ws://127.0.0.1:8765 or wss://your-relay-host" />
+          <small class="muted-small">Run <code>python run_relay.py</code> on any free VPS or LAN host to connect across networks.</small>
+        </div>
+
+        <div class="field field-span2">
+          <label for="set-unattended-pwd">Unattended Access Password (leave blank to keep current)</label>
+          <div class="pwd-set-row">
+            <input id="set-unattended-pwd" type="password" class="desk-input" placeholder="Enter new permanent password..." />
+            <button id="clear-unattended-btn" class="btn btn-secondary btn-sm" type="button">Disable Password</button>
+          </div>
+        </div>
+
+        <label class="check-row field-span2">
+          <input type="checkbox" id="set-require-approval" />
+          <span>Require interactive Accept popup when password is not used</span>
+        </label>
+
+        <label class="check-row field-span2">
+          <input type="checkbox" id="set-auto-relay" />
+          <span>Auto-start built-in local Relay Hub when using 127.0.0.1:8765</span>
+        </label>
+
+        <label class="check-row field-span2">
+          <input type="checkbox" id="set-hw-encoder" />
+          <span>Prefer GPU hardware H.264 encoder (Intel QuickSync / NVIDIA NVENC / AMD AMF)</span>
+        </label>
+
+        <div class="modal-actions field-span2">
+          <button id="cancel-settings-btn" class="btn btn-secondary" type="button">Cancel</button>
+          <button class="btn btn-primary" type="submit">Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Host Chat Floating Drawer (when controlling user chats with you while on Home view) -->
+  <div id="host-toast" class="toast hidden"></div>
+
+  <script src="/static/js/audio_player.js?v=20261213e"></script>
+  <script src="/static/js/files.js?v=20261213e"></script>
+  <script src="/static/js/modal.js?v=20261213e"></script>
+  <script src="/static/js/session.js?v=20261213e"></script>
+  <script src="/static/js/app.js?v=20261213e"></script>
+</body>
+</html>

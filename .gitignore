@@ -1,0 +1,47 @@
+# Local machine & Android SDK config (never commit machine paths)
+local.properties
+**/local.properties
+
+# Android / Gradle build outputs & caches
+.gradle/
+**/.gradle/
+build/
+**/build/
+*.apk
+*.ap_
+*.aab
+*.dex
+*.jks
+*.keystore
+
+# Python caches, environments & PyInstaller artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+venv/
+.venv/
+env/
+dist/
+*.exe
+*.spec
+
+# Secrets, runtime credentials & certificates
+.env
+.env.*
+*.pem
+*.key
+*.p12
+*.crt
+config.json
+
+# Logs, temporary & OS / IDE files
+*.log
+*.tmp
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+desktop.ini

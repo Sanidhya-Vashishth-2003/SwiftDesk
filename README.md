@@ -1,5 +1,7 @@
 # SwiftDesk — Free, Ultra-Fast Remote Desktop
 
+![SwiftDesk Windows and Android Preview](./assets/preview.png)
+
 SwiftDesk is a 100% free, open, hardware-accelerated remote desktop application for Windows designed for speed, low latency, and simple operation.
 
 ## Why SwiftDesk is Fast
